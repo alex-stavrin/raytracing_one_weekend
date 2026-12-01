@@ -1,3 +1,3 @@
 #pragma once
-#include "vec3.h"
-using Color = Vec3;
+#include "vector3.h"
+using Color = Vector3;
