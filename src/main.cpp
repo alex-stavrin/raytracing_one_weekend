@@ -1,6 +1,8 @@
 #include "indicators.hpp"
 #include "result_image.h"
 #include "camera.h"
+#include "world.h"
+#include "math/sphere.h"
 
 int main()
 {
@@ -24,6 +26,11 @@ int main()
         indicators::option::FontStyles{std::vector<indicators::FontStyle>{indicators::FontStyle::bold}}
     };
     indicators::show_console_cursor(false);
+
+    World::init();
+
+    World::add_hittable(std::make_shared<Sphere>( 0.5, Point3(0,0,-1)));
+    World::add_hittable(std::make_shared<Sphere>(100, Point3(0,-100.5,-1)));
     
     const int total_pixels = ResultImage::get_height() * ResultImage::get_width();
     int written_pixels = 0;

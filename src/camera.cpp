@@ -2,7 +2,8 @@
 #include "math/ray.h"
 #include "result_image.h"
 #include "math/sphere.h"
-#include <cmath>
+#include "world.h"
+#include <limits>
 
 void Camera::init(double n_viewport_height, double n_focal_length, const Point3& n_position)
 {
@@ -30,12 +31,10 @@ Color Camera::shoot_ray_to_pixel(int i, int j)
     Vector3 ray_direction = pixel_center - instance->position;
     Ray ray(instance->position, ray_direction);
 
-    Sphere main_sphere(0.5, Vector3(0, 0, -1));
-    double t = main_sphere.interects_ray(ray);
-    if(t > 0.0)
+    HitRecord hit_record;
+    if (World::get_hittable_list().hit(ray, 0.0, std::numeric_limits<double>::infinity(), hit_record))
     {
-        Vector3 surface_normal = unit_vector(ray.at(t) - Vector3(0,0,-1));
-        return 0.5 * Color(surface_normal.x() + 1, surface_normal.y() + 1, surface_normal.z() + 1);
+        return 0.5 * (hit_record.normal + Color(1,1,1));
     }
     else
     {

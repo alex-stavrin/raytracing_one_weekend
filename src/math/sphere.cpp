@@ -6,20 +6,33 @@ Sphere::Sphere(double n_radius, const Vector3& n_center) : radius(n_radius), cen
 
 }
 
-double Sphere::interects_ray(const Ray& ray)
+bool Sphere::hit(const Ray& ray, double t_min, double t_max, HitRecord& hit_record) const
 {
     Vector3 oc = center - ray.get_origin();
-    double a = dot(ray.get_direction(), ray.get_direction());
-    double b = -2.0 * dot(ray.get_direction(), oc);
-    double c = dot(oc, oc) - radius * radius;
-    double discriminant = b * b - 4 * a * c;
+    double a = ray.get_direction().length_squared();
+    double h = dot(ray.get_direction(), oc);
+    double c = oc.length_squared() - radius * radius;
     
-    if (discriminant < 0)
+    double discriminant = h*h - a*c;
+    if (discriminant < 0) return false;
+
+    double discriminant_square = std::sqrt(discriminant);
+    
+    double root = (h - discriminant_square) / a;
+    if (root <= t_min || root >= t_max)
     {
-        return -1.0;
+        root = (h + discriminant_square) / a;
+        if(root <= t_min || root >= t_max)
+        {
+            return false;
+        }
     }
-    else
-    {
-        return (-b - std::sqrt(discriminant)) / (2.0 * a);
-    }
+
+    hit_record.t = root;
+    hit_record.point = ray.at(hit_record.t);
+    Vector3 outward_normal = (hit_record.point - center) / radius;
+    hit_record.set_face_normal(ray, outward_normal);
+
+    return true;
+
 }

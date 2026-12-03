@@ -1,14 +1,16 @@
 #pragma once
 
-#include "math/vector3.h"
+#include "math/point3.h"
 #include "math/ray.h"
+#include "hittable.h"
 
-class Sphere
+class Sphere : public Hittable
 {
     public:
         Sphere(double n_radius, const Vector3& n_center);
-        double interects_ray(const Ray& ray);
+        bool hit(const Ray& ray, double t_min, double t_max, HitRecord& hit_record) const override;
+
     private:
         double radius;
-        Vector3 center;
+        Point3 center;
 };
