@@ -3,11 +3,18 @@
 #include <fstream>
 #include <iostream>
 
-ResultImage::ResultImage(const std::string& result_file_name, int n_width, int n_height) :
-width(n_width), height(n_height)
+void ResultImage::init(const std::string& result_file_name, int n_width, double n_aspect_ratio)
 {
+    instance.reset(new ResultImage(result_file_name, n_width, n_aspect_ratio));
+}
+
+ResultImage::ResultImage(const std::string& result_file_name, int n_width, double n_aspect_ratio) :
+width(n_width), aspect_ratio(n_aspect_ratio)
+{
+    height = (width / aspect_ratio);
+
     // open the image we will write to
-    result_image = std::ofstream("image.ppm");
+    result_image = std::ofstream(result_file_name);
     if(!result_image)
     {
         std::cerr << "Failed to open result image.\n"; 
@@ -23,5 +30,5 @@ void ResultImage::write_pixel_color(const Color& color)
     int int_green = int(int_const * color.y());
     int int_blue = int(int_const * color.z());
     
-    result_image << int_red << " " << int_green << " " << int_blue << "\n";
+    instance->result_image << int_red << " " << int_green << " " << int_blue << "\n";
 }

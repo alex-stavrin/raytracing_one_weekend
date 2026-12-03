@@ -1,12 +1,14 @@
-#include <indicators.hpp>
-#include <result_image.h>
+#include "indicators.hpp"
+#include "result_image.h"
+#include "camera.h"
 
 int main()
 {
     
-    const int image_width = 256;
-    const int image_height = 256;
-    ResultImage result_image("image.ppm", image_width, image_height);
+    const int image_width = 400;
+    const double aspect_ratio = 16.0 / 9.0;
+    ResultImage::init("result_image.ppm", image_width, aspect_ratio);
+    Camera::init(2.0, 1.0, Point3(0.0, 0.0, 0.0));
     
     // Setup options for progress bar
     indicators::ProgressBar bar{
@@ -23,20 +25,21 @@ int main()
     };
     indicators::show_console_cursor(false);
     
-    const int total_pixels = image_height * image_width;
+    const int total_pixels = ResultImage::get_height() * ResultImage::get_width();
     int written_pixels = 0;
     // write row by row
-    for(int j = 0; j < image_height; j++)
+    for(int j = 0; j < ResultImage::get_height(); j++)
     {
-        for(int i = 0; i < image_width; i++)
+        for(int i = 0; i < ResultImage::get_width(); i++)
         {
             // range [0,1]
-            auto red = double(i) / (image_width - 1);
-            auto green = double(j) / (image_height - 1);
+            auto red = double(i) / (ResultImage::get_width() - 1);
+            auto green = double(j) / (ResultImage::get_height() - 1);
             auto blue = 0.0;
             
             written_pixels++;
-            result_image.write_pixel_color(Color(red, green, blue));
+            Color ray_result_color = Camera::shoot_ray_to_pixel(i, j);
+            ResultImage::write_pixel_color(ray_result_color);
         }
 
         float percent = ((double)written_pixels / total_pixels) * 100.0f;
