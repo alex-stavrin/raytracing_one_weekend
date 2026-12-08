@@ -6,7 +6,7 @@ Sphere::Sphere(double n_radius, const Vector3& n_center) : radius(n_radius), cen
 
 }
 
-bool Sphere::hit(const Ray& ray, double t_min, double t_max, HitRecord& hit_record) const
+bool Sphere::hit(const Ray& ray, const Interval& interval, HitRecord& hit_record) const
 {
     Vector3 oc = center - ray.get_origin();
     double a = ray.get_direction().length_squared();
@@ -19,10 +19,10 @@ bool Sphere::hit(const Ray& ray, double t_min, double t_max, HitRecord& hit_reco
     double discriminant_square = std::sqrt(discriminant);
     
     double root = (h - discriminant_square) / a;
-    if (root <= t_min || root >= t_max)
+    if (!interval.surrounds(root))
     {
         root = (h + discriminant_square) / a;
-        if(root <= t_min || root >= t_max)
+        if(!interval.surrounds(root))
         {
             return false;
         }

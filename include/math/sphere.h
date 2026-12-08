@@ -8,7 +8,7 @@ class Sphere : public Hittable
 {
     public:
         Sphere(double n_radius, const Vector3& n_center);
-        bool hit(const Ray& ray, double t_min, double t_max, HitRecord& hit_record) const override;
+        bool hit(const Ray& ray, const Interval& interval, HitRecord& hit_record) const override;
 
     private:
         double radius;

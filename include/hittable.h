@@ -3,6 +3,7 @@
 #include "math/ray.h"
 #include "math/point3.h"
 #include "math/vector3.h"
+#include "math/interval.h"
 
 class HitRecord
 {
@@ -24,5 +25,5 @@ class Hittable
     public:;
 
         virtual ~Hittable() = default;
-        virtual bool hit(const Ray& ray, double t_min, double t_max, HitRecord& hit_record) const = 0;
+        virtual bool hit(const Ray& ray, const Interval& interval, HitRecord& hit_record) const = 0;
 };

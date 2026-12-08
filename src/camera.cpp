@@ -32,7 +32,7 @@ Color Camera::shoot_ray_to_pixel(int i, int j)
     Ray ray(instance->position, ray_direction);
 
     HitRecord hit_record;
-    if (World::get_hittable_list().hit(ray, 0.0, std::numeric_limits<double>::infinity(), hit_record))
+    if (World::get_hittable_list().hit(ray,  Interval(0, std::numeric_limits<double>::infinity()),hit_record))
     {
         return 0.5 * (hit_record.normal + Color(1,1,1));
     }

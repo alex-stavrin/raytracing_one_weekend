@@ -17,5 +17,5 @@ class HittableList : public Hittable
 
         void add(std::shared_ptr<Hittable> object) {objects.push_back(object);};
 
-        bool hit(const Ray& ray, double t_min, double t_max, HitRecord& hit_record) const override;
+        bool hit(const Ray& ray, const Interval& interval, HitRecord& hit_record) const override;
 };
