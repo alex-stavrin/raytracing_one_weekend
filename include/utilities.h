@@ -1,7 +1,6 @@
 #pragma once
 
 #include <numbers>
-#include <cstdlib>
 #include <random>
 
 inline double degrees_to_radians(double degrees)

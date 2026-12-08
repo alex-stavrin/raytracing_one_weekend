@@ -7,7 +7,7 @@
 int main()
 {
     
-    const int image_width = 400;
+    const int image_width = 1920;
     const double aspect_ratio = 16.0 / 9.0;
     ResultImage::init("result_image.ppm", image_width, aspect_ratio);
     Camera::init(2.0, 1.0, Point3(0.0, 0.0, 0.0));
@@ -45,7 +45,7 @@ int main()
             auto blue = 0.0;
             
             written_pixels++;
-            Color ray_result_color = Camera::shoot_ray_to_pixel(i, j);
+            Color ray_result_color = Camera::shoot_rays_to_pixel(i, j);
             ResultImage::write_pixel_color(ray_result_color);
         }
 

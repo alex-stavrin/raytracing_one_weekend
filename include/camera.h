@@ -16,7 +16,7 @@ class Camera
         static double get_viewport_width() {return instance->viewport_width;};
         static double get_viewport_height() {return instance->viewport_height;};
         static double get_viewport_focal_length() {return instance->focal_length;};
-        static Color shoot_ray_to_pixel(int i, int j);
+        static Color shoot_rays_to_pixel(int i, int j);
         static const Point3& get_position() {return instance->position;};
     private:
 
@@ -31,4 +31,5 @@ class Camera
         Vector3 pixel_00_location;
         Vector3 pixel_delta_u;
         Vector3 pixel_delta_v;
+        int samples_per_pixel = 10;
 };

@@ -3,6 +3,7 @@
 #include "result_image.h"
 #include "math/sphere.h"
 #include "world.h"
+#include "utilities.h"
 #include <limits>
 
 void Camera::init(double n_viewport_height, double n_focal_length, const Point3& n_position)
@@ -25,21 +26,36 @@ Camera::Camera(double n_viewport_height, double n_focal_length, const Point3& n_
     pixel_00_location = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 }
 
-Color Camera::shoot_ray_to_pixel(int i, int j)
+Vector3 sample_square()
 {
-    Vector3 pixel_center = instance->pixel_00_location + (i * instance->pixel_delta_u) + (j * instance->pixel_delta_v);
-    Vector3 ray_direction = pixel_center - instance->position;
-    Ray ray(instance->position, ray_direction);
+    return Vector3(random_double() - 0.5, random_double() - 0.5, 0);
+}
 
-    HitRecord hit_record;
-    if (World::get_hittable_list().hit(ray,  Interval(0, std::numeric_limits<double>::infinity()),hit_record))
+Color Camera::shoot_rays_to_pixel(int i, int j)
+{
+    Color final_color(0.0, 0.0, 0.0);
+    for(int sample_index = 0; sample_index < instance->samples_per_pixel; sample_index++)
     {
-        return 0.5 * (hit_record.normal + Color(1,1,1));
+        Vector3 ray_offset = sample_square();
+        Vector3 pixel_sample = instance->pixel_00_location + ((i + ray_offset.x()) * instance->pixel_delta_u) 
+        + ((j + ray_offset.y()) * instance->pixel_delta_v);
+        Vector3 ray_origin = instance->position;
+        Vector3 ray_direction = pixel_sample - ray_origin;
+
+        Ray ray(ray_origin, ray_direction);
+        HitRecord hit_record;
+        if (World::get_hittable_list().hit(ray,  Interval(0, std::numeric_limits<double>::infinity()),hit_record))
+        {
+            final_color +=  0.5 * (hit_record.normal + Color(1,1,1));
+        }
+        else
+        {
+            Vector3 unit_direction = unit_vector(ray.get_direction());
+            auto a = 0.5*(unit_direction.y() + 1.0);
+            final_color += (1.0-a)*Color(1.0, 1.0, 1.0) + a*Color(0.5, 0.7, 1.0);
+        }
     }
-    else
-    {
-        Vector3 unit_direction = unit_vector(ray.get_direction());
-        auto a = 0.5*(unit_direction.y() + 1.0);
-        return (1.0-a)*Color(1.0, 1.0, 1.0) + a*Color(0.5, 0.7, 1.0);
-    }
+
+    double pixel_samples_scale = 1.0 / instance->samples_per_pixel;
+    return final_color * pixel_samples_scale; 
 }

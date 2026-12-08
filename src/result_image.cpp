@@ -1,4 +1,5 @@
 #include "result_image.h"
+#include "math/interval.h"
 
 #include <fstream>
 #include <iostream>
@@ -25,10 +26,16 @@ width(n_width), aspect_ratio(n_aspect_ratio)
 
 void ResultImage::write_pixel_color(const Color& color)
 {
+    double red = color.x();
+    double green = color.y();
+    double blue = color.z();
+
     const double int_const = 255.999;
-    int int_red = int(int_const * color.x());
-    int int_green = int(int_const * color.y());
-    int int_blue = int(int_const * color.z());
+
+    static const Interval intensity(0.000, 0.999);
+    int int_red = int(int_const * intensity.clamp(red));
+    int int_green = int(int_const * intensity.clamp(green));
+    int int_blue = int(int_const * intensity.clamp(blue));
     
     instance->result_image << int_red << " " << int_green << " " << int_blue << "\n";
 }
