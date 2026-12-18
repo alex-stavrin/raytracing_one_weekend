@@ -3,6 +3,12 @@
 #include "camera.h"
 #include "world.h"
 #include "math/sphere.h"
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <thread>
+#include <vector>
+#include <iostream>
 
 int main()
 {
@@ -32,26 +38,68 @@ int main()
     World::add_hittable(std::make_shared<Sphere>( 0.5, Point3(0,0,-1)));
     World::add_hittable(std::make_shared<Sphere>(100, Point3(0,-100.5,-1)));
     
-    const int total_pixels = ResultImage::get_height() * ResultImage::get_width();
-    int written_pixels = 0;
-    // write row by row
-    for(int j = 0; j < ResultImage::get_height(); j++)
-    {
-        for(int i = 0; i < ResultImage::get_width(); i++)
-        {
-            // range [0,1]
-            auto red = double(i) / (ResultImage::get_width() - 1);
-            auto green = double(j) / (ResultImage::get_height() - 1);
-            auto blue = 0.0;
-            
-            written_pixels++;
-            Color ray_result_color = Camera::shoot_rays_to_pixel(i, j);
-            ResultImage::write_pixel_color(ray_result_color);
-        }
+    const int width = ResultImage::get_width();
+    const int height = ResultImage::get_height();
 
-        float percent = ((double)written_pixels / total_pixels) * 100.0f;
-        bar.set_progress(percent); 
+    const int tile_size = 32;
+    const int total_tiles_x = (width + tile_size - 1) / tile_size;
+    const int total_tiles_y = (height + tile_size - 1) / tile_size;
+    const int total_tiles = total_tiles_x * total_tiles_y;
+
+    std::atomic<int> next_tile{0};
+    std::atomic<int> completed_tiles{0};
+
+    unsigned number_of_threads = std::thread::hardware_concurrency();
+    std::cout << "Using " << number_of_threads << std::endl;
+
+    std::vector<std::thread> workers;
+    workers.reserve(number_of_threads);
+
+    for(unsigned thread_index = 0; thread_index < number_of_threads; thread_index++)
+    {
+        workers.emplace_back([&]()
+        {
+            while (true)
+            {
+                int tile_index = next_tile.fetch_add(1, std::memory_order_relaxed);
+                if (tile_index >= total_tiles) break;
+
+                int tile_x = tile_index % total_tiles_x;
+                int tile_y = tile_index / total_tiles_x;
+
+                int x_start = tile_x * tile_size;
+                int y_start = tile_y * tile_size;
+                int x_end = std::min(x_start + tile_size, width);
+                int y_end = std::min(y_start + tile_size, height);
+
+                for (int j = y_start; j < y_end; j++)
+                {
+                    for(int i = x_start; i < x_end; i++)
+                    {
+                        Color ray_result_color = Camera::shoot_rays_to_pixel(i, j);
+                        ResultImage::write_pixel_color(i, j, ray_result_color);
+                    }
+                }
+
+                completed_tiles.fetch_add(1, std::memory_order_relaxed);
+            }
+        });
     }
+
+    while (true)
+    {
+        int done_tiles = completed_tiles.load(std::memory_order_relaxed);
+        bar.set_progress((static_cast<double>(done_tiles) / total_tiles) * 100.0f);
+        if (done_tiles >= total_tiles) break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+
+    for(auto& worker : workers)
+    {
+        worker.join();
+    }
+
+    ResultImage::save();
     indicators::show_console_cursor(true);
     return 0;
 }
