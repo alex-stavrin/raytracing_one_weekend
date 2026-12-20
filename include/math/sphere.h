@@ -3,6 +3,9 @@
 #include "math/point3.h"
 #include "math/ray.h"
 #include "hittable.h"
+#include "material.h"
+
+#include <memory>
 
 class Sphere : public Hittable
 {
@@ -13,4 +16,5 @@ class Sphere : public Hittable
     private:
         double radius;
         Point3 center;
+        std::shared_ptr<Material> material;
 };

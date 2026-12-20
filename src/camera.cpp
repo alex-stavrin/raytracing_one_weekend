@@ -31,14 +31,16 @@ Vector3 sample_square()
     return Vector3(random_double() - 0.5, random_double() - 0.5, 0);
 }
 
-Color Camera::get_ray_color(const Ray& ray)
+Color Camera::get_ray_color(const Ray& ray, int current_ray_depth)
 {
+    if (current_ray_depth <= 0) return Color(0.0, 0.0, 0.0);
+
     HitRecord hit_record;
-    if(World::get_hittable_list().hit(ray, Interval(0, std::numeric_limits<double>::infinity()), hit_record))
+    if(World::get_hittable_list().hit(ray, Interval(0.001, std::numeric_limits<double>::infinity()), hit_record))
     {
-        Vector3 diffuse_bounce_direction = Vector3::random_on_hemisphere(hit_record.normal);
+        Vector3 diffuse_bounce_direction = hit_record.normal + Vector3::random_unit_vector();
         Ray diffuse_bounce_ray = Ray(hit_record.point, diffuse_bounce_direction);
-        return  0.5 * get_ray_color(diffuse_bounce_ray); 
+        return  0.5 * get_ray_color(diffuse_bounce_ray, current_ray_depth - 1); 
     }
     else // hit sky
     {
@@ -60,7 +62,7 @@ Color Camera::shoot_rays_to_pixel(int i, int j)
         Vector3 ray_direction = pixel_sample - ray_origin;
 
         Ray ray(ray_origin, ray_direction);
-        final_color += instance->get_ray_color(ray);
+        final_color += instance->get_ray_color(ray, instance->max_ray_recursion_depth);
     }
 
     double pixel_samples_scale = 1.0 / instance->samples_per_pixel;

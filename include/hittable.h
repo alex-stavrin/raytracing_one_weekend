@@ -5,6 +5,10 @@
 #include "math/vector3.h"
 #include "math/interval.h"
 
+#include <memory>
+
+class Material;
+
 class HitRecord
 {
     public:
@@ -12,6 +16,7 @@ class HitRecord
         Vector3 normal;
         double t;
         bool is_front_face;
+        std::shared_ptr<Material> material;
 
         void set_face_normal(const Ray& ray, const Vector3& outward_normal)
         {

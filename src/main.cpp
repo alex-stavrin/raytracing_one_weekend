@@ -17,6 +17,7 @@ int main()
     const double aspect_ratio = 16.0 / 9.0;
     ResultImage::init("result_image.ppm", image_width, aspect_ratio);
     Camera::init(2.0, 1.0, Point3(0.0, 0.0, 0.0));
+    Camera::set_samples_per_pixel(100);
     
     // Setup options for progress bar
     indicators::ProgressBar bar{

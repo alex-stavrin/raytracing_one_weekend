@@ -32,6 +32,7 @@ bool Sphere::hit(const Ray& ray, const Interval& interval, HitRecord& hit_record
     hit_record.point = ray.at(hit_record.t);
     Vector3 outward_normal = (hit_record.point - center) / radius;
     hit_record.set_face_normal(ray, outward_normal);
+    hit_record.material = material;
 
     return true;
 
