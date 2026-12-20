@@ -24,6 +24,11 @@ class Vector3
 
     double length() const;
     double length_squared() const;
+
+    static Vector3 random();
+    static Vector3 random(double min, double max);
+    static Vector3 random_unit_vector();
+    static Vector3 random_on_hemisphere(const Vector3& hemisphere_normal);
 };
 
 

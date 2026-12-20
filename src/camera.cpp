@@ -31,6 +31,23 @@ Vector3 sample_square()
     return Vector3(random_double() - 0.5, random_double() - 0.5, 0);
 }
 
+Color Camera::get_ray_color(const Ray& ray)
+{
+    HitRecord hit_record;
+    if(World::get_hittable_list().hit(ray, Interval(0, std::numeric_limits<double>::infinity()), hit_record))
+    {
+        Vector3 diffuse_bounce_direction = Vector3::random_on_hemisphere(hit_record.normal);
+        Ray diffuse_bounce_ray = Ray(hit_record.point, diffuse_bounce_direction);
+        return  0.5 * get_ray_color(diffuse_bounce_ray); 
+    }
+    else // hit sky
+    {
+        Vector3 unit_direction = unit_vector(ray.get_direction());
+        auto a = 0.5*(unit_direction.y() + 1.0);
+        return (1.0-a)*Color(1.0, 1.0, 1.0) + a*Color(0.5, 0.7, 1.0);
+    }
+}
+
 Color Camera::shoot_rays_to_pixel(int i, int j)
 {
     Color final_color(0.0, 0.0, 0.0);
@@ -43,17 +60,7 @@ Color Camera::shoot_rays_to_pixel(int i, int j)
         Vector3 ray_direction = pixel_sample - ray_origin;
 
         Ray ray(ray_origin, ray_direction);
-        HitRecord hit_record;
-        if (World::get_hittable_list().hit(ray,  Interval(0, std::numeric_limits<double>::infinity()),hit_record))
-        {
-            final_color +=  0.5 * (hit_record.normal + Color(1,1,1));
-        }
-        else
-        {
-            Vector3 unit_direction = unit_vector(ray.get_direction());
-            auto a = 0.5*(unit_direction.y() + 1.0);
-            final_color += (1.0-a)*Color(1.0, 1.0, 1.0) + a*Color(0.5, 0.7, 1.0);
-        }
+        final_color += instance->get_ray_color(ray);
     }
 
     double pixel_samples_scale = 1.0 / instance->samples_per_pixel;

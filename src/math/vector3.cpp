@@ -1,4 +1,5 @@
 #include "math/Vector3.h"
+#include "utilities.h"
 
 #include <cmath>
 
@@ -82,4 +83,40 @@ Vector3 cross(const Vector3& u, const Vector3& v) {
 
 Vector3 unit_vector(const Vector3& v) {
     return v / v.length();
+}
+
+Vector3 Vector3::random()
+{
+    return Vector3(random_double(), random_double(), random_double());
+}
+
+Vector3 Vector3::random(double min, double max)
+{
+    return Vector3(random_double(min, max), random_double(min, max), random_double(min, max));
+}
+
+Vector3 Vector3::random_unit_vector()
+{
+    while (true)
+    {
+        Vector3 random_vector = Vector3::random(-1.0, 1.0);
+        double squared_length_of_random_vector = random_vector.length_squared();
+        if (1e-160 < squared_length_of_random_vector && squared_length_of_random_vector <= 1)
+        {
+            return random_vector / std::sqrt(squared_length_of_random_vector);
+        }
+    }
+}
+
+Vector3 Vector3::random_on_hemisphere(const Vector3& hemisphere_normal)
+{
+    Vector3 unit_vector = random_unit_vector();
+    if(dot(unit_vector, hemisphere_normal) > 0.0)
+    {
+        return unit_vector;
+    }
+    else
+    {
+        return -unit_vector;
+    }
 }

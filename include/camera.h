@@ -2,6 +2,7 @@
 
 #include <memory>
 
+#include "math/ray.h"
 #include "math/color.h"
 #include "math/point3.h"
 
@@ -17,6 +18,7 @@ class Camera
         static double get_viewport_height() {return instance->viewport_height;};
         static double get_viewport_focal_length() {return instance->focal_length;};
         static Color shoot_rays_to_pixel(int i, int j);
+        Color get_ray_color(const Ray& ray);
         static const Point3& get_position() {return instance->position;};
     private:
 
