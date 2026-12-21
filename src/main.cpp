@@ -3,12 +3,16 @@
 #include "camera.h"
 #include "world.h"
 #include "math/sphere.h"
+#include "lambertian.h"
+#include "metal.h"
+
 #include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <thread>
 #include <vector>
 #include <iostream>
+#include <memory>
 
 int main()
 {
@@ -36,8 +40,20 @@ int main()
 
     World::init();
 
-    World::add_hittable(std::make_shared<Sphere>( 0.5, Point3(0,0,-1)));
-    World::add_hittable(std::make_shared<Sphere>(100, Point3(0,-100.5,-1)));
+    std::shared_ptr<Material> material_ground = std::make_shared<Lambertian>(Color(0.8, 0.8, 0.0));
+    std::shared_ptr<Material> material_sphere_center = std::make_shared<Lambertian>(Color(0.1, 0.2, 0.5));
+    std::shared_ptr<Material> material_sphere_left = std::make_shared<Metal>(Color(0.8, 0.8, 0.8));
+    std::shared_ptr<Material> material_sphere_right = std::make_shared<Metal>(Color(0.8, 0.6, 0.2));
+
+    std::shared_ptr<Sphere> sphere_ground = std::make_shared<Sphere>(100.0, Point3(0.0, -100.5, -1.0), material_ground);
+    std::shared_ptr<Sphere> sphere_center = std::make_shared<Sphere>(0.5, Point3(0.0, 0.0, -1.2), material_sphere_center);
+    std::shared_ptr<Sphere> sphere_left = std::make_shared<Sphere>(0.5, Point3(-1.0, 0.0, -1.0), material_sphere_left);
+    std::shared_ptr<Sphere> sphere_right = std::make_shared<Sphere>(0.5, Point3(1.0,  0.0, -1.0), material_sphere_right);
+
+    World::add_hittable(sphere_ground);
+    World::add_hittable(sphere_center);
+    World::add_hittable(sphere_left);
+    World::add_hittable(sphere_right);
     
     const int width = ResultImage::get_width();
     const int height = ResultImage::get_height();
@@ -51,7 +67,7 @@ int main()
     std::atomic<int> completed_tiles{0};
 
     unsigned number_of_threads = std::thread::hardware_concurrency();
-    std::cout << "Using " << number_of_threads << std::endl;
+    std::cout << "Using " << number_of_threads << " threads." << std::endl;
 
     std::vector<std::thread> workers;
     workers.reserve(number_of_threads);

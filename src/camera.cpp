@@ -38,9 +38,16 @@ Color Camera::get_ray_color(const Ray& ray, int current_ray_depth)
     HitRecord hit_record;
     if(World::get_hittable_list().hit(ray, Interval(0.001, std::numeric_limits<double>::infinity()), hit_record))
     {
-        Vector3 diffuse_bounce_direction = hit_record.normal + Vector3::random_unit_vector();
-        Ray diffuse_bounce_ray = Ray(hit_record.point, diffuse_bounce_direction);
-        return  0.5 * get_ray_color(diffuse_bounce_ray, current_ray_depth - 1); 
+        Ray scattered_ray;
+        Color attenuation;
+        if(hit_record.material->scatter(ray, hit_record, attenuation, scattered_ray))
+        {
+            return attenuation * get_ray_color(scattered_ray, current_ray_depth - 1);
+        }
+        else // this should never happen right now?
+        {
+            return Color(0,0,0);
+        }
     }
     else // hit sky
     {

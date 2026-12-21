@@ -6,6 +6,7 @@
 class Ray
 {
     public:
+        Ray() : origin(Vector3(0.0, 0.0,0.0)), direction(Vector3(1.0, 0.0, 0.0)){};
         Ray(const Point3& origin, const Vector3& direction) : origin(origin), direction(direction) {}
 
         const Point3& get_origin() const {return origin;};

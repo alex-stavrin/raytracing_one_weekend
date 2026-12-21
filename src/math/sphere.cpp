@@ -1,7 +1,8 @@
 #include "math/sphere.h"
 #include <cmath>
 
-Sphere::Sphere(double n_radius, const Vector3& n_center) : radius(n_radius), center(n_center)
+Sphere::Sphere(double n_radius, const Vector3& n_center, std::shared_ptr<Material> n_material) : radius(n_radius),
+    center(n_center), material(n_material)
 {
 
 }
