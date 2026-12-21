@@ -17,7 +17,7 @@
 int main()
 {
     
-    const int image_width = 1920;
+    const int image_width = 1080;
     const double aspect_ratio = 16.0 / 9.0;
     ResultImage::init("result_image.ppm", image_width, aspect_ratio);
     Camera::init(2.0, 1.0, Point3(0.0, 0.0, 0.0));
@@ -42,8 +42,8 @@ int main()
 
     std::shared_ptr<Material> material_ground = std::make_shared<Lambertian>(Color(0.8, 0.8, 0.0));
     std::shared_ptr<Material> material_sphere_center = std::make_shared<Lambertian>(Color(0.1, 0.2, 0.5));
-    std::shared_ptr<Material> material_sphere_left = std::make_shared<Metal>(Color(0.8, 0.8, 0.8));
-    std::shared_ptr<Material> material_sphere_right = std::make_shared<Metal>(Color(0.8, 0.6, 0.2));
+    std::shared_ptr<Material> material_sphere_left = std::make_shared<Metal>(Color(0.8, 0.8, 0.8), 0.3);
+    std::shared_ptr<Material> material_sphere_right = std::make_shared<Metal>(Color(0.8, 0.6, 0.2), 1.0);
 
     std::shared_ptr<Sphere> sphere_ground = std::make_shared<Sphere>(100.0, Point3(0.0, -100.5, -1.0), material_ground);
     std::shared_ptr<Sphere> sphere_center = std::make_shared<Sphere>(0.5, Point3(0.0, 0.0, -1.2), material_sphere_center);
